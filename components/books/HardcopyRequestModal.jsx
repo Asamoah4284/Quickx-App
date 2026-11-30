@@ -4,10 +4,10 @@ import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { colors, radii, spacing, typography } from '@/constants/theme';
+import { whatsappLink } from '@/utils/currency';
 import { formatPriceCedi } from '@/utils/format';
 import { themed } from '@/utils/themedStyles';
 
-const WHATSAPP_NUMBER = '233559037872';
 
 export function HardcopyRequestModal({ book, visible, onClose, user }) {
   const [name, setName] = useState(user?.fullName || '');
@@ -42,7 +42,7 @@ export function HardcopyRequestModal({ book, visible, onClose, user }) {
       `Delivery location: ${location.trim()}`,
     ].filter(Boolean);
 
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+    const url = whatsappLink(lines.join('\n'));
     await Linking.openURL(url);
     onClose();
   };

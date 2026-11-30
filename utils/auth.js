@@ -7,10 +7,12 @@ export async function loginWithEmail(email, password) {
   });
 }
 
-export async function requestPasswordReset(email) {
+/** Phone number or email. Sends a 6-digit reset code by SMS (and email). */
+export async function requestPasswordReset(identifier) {
+  const value = String(identifier || '').trim();
   return api('/users/forgot-password', {
     method: 'POST',
-    body: { email: String(email || '').trim().toLowerCase() },
+    body: { identifier: value.includes('@') ? value.toLowerCase() : value },
   });
 }
 

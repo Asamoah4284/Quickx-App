@@ -11,13 +11,20 @@ import { api } from '@/constants/api';
  */
 const CACHE_KEY = 'quickx.currencySettings.v2';
 const DEFAULT_RATE = 15.5;
-let settings = { currency: 'GHS', rate: DEFAULT_RATE };
+const DEFAULT_SUPPORT = { whatsapp: '233559037872', email: 'support@quickxlearn.com' };
+let settings = { currency: 'GHS', rate: DEFAULT_RATE, support: DEFAULT_SUPPORT };
 const listeners = new Set();
 
 function normalise(raw) {
   const currency = raw?.defaultCurrency === 'USD' || raw?.currency === 'USD' ? 'USD' : 'GHS';
   const rate = Number(raw?.exchangeRateUsdToGhs ?? raw?.rate);
-  return { currency, rate: rate > 0 ? rate : DEFAULT_RATE };
+  const whatsapp = String(raw?.support?.whatsapp || '').replace(/\D/g, '');
+  return {
+    currency,
+    rate: rate > 0 ? rate : DEFAULT_RATE,
+    // How people reach support, set by the admin (Admin → Settings on the website).
+    support: whatsapp ? { whatsapp, email: raw.support.email || DEFAULT_SUPPORT.email } : DEFAULT_SUPPORT,
+  };
 }
 
 function publish(next) {
@@ -53,6 +60,16 @@ export async function loadCurrencySettings() {
 
 export function getCurrencySettings() {
   return settings;
+}
+
+/** { whatsapp: '233…', email } as last loaded from the server. */
+export function getSupport() {
+  return settings.support || DEFAULT_SUPPORT;
+}
+
+/** A wa.me link to the support number, with an optional first message. */
+export function whatsappLink(text) {
+  return `https://wa.me/${getSupport().whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 
 function number(n, decimals) {

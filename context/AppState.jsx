@@ -238,7 +238,7 @@ export function AppStateProvider({ children }) {
         ...(referralCode ? { referralCode: String(referralCode).trim().toUpperCase() } : {}),
       },
     });
-    return { devCode: data.devCode };
+    return data;
   }, []);
 
   const verifyEmailAccount = useCallback(
@@ -253,9 +253,22 @@ export function AppStateProvider({ children }) {
   );
 
   const resendEmailOtp = useCallback(async (email) => {
-    const data = await api('/users/resend-otp', { method: 'POST', body: { email: String(email || '').trim().toLowerCase() } });
-    return { devCode: data.devCode };
+    return api('/users/resend-otp', { method: 'POST', body: { email: String(email || '').trim().toLowerCase() } });
   }, []);
+
+  /** Forgot password, step 2: the code and a new password. Signs in on success. */
+  const resetPasswordWithCode = useCallback(
+    async (identifier, code, password) => {
+      const value = String(identifier || '').trim();
+      const data = await api('/users/reset-password', {
+        method: 'POST',
+        body: { identifier: value.includes('@') ? value.toLowerCase() : value, code, password },
+      });
+      if (data?.token) await completeSignIn(data);
+      return data;
+    },
+    [completeSignIn]
+  );
 
   // ── Local lists ──
   const setAvatarUri = useCallback((uri) => {
@@ -313,6 +326,7 @@ export function AppStateProvider({ children }) {
       registerWithEmail,
       verifyEmailAccount,
       resendEmailOtp,
+      resetPasswordWithCode,
       logout,
       updateUser,
       refreshSession,
@@ -349,6 +363,7 @@ export function AppStateProvider({ children }) {
     registerWithEmail,
     verifyEmailAccount,
     resendEmailOtp,
+    resetPasswordWithCode,
     logout,
     updateUser,
     refreshSession,

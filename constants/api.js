@@ -57,7 +57,14 @@ export async function api(path, { method = 'GET', body, token } = {}) {
       signal: controller.signal,
     });
 
-    const data = await res.json().catch(() => ({}));
+    // Most replies are JSON; a rate limit can come back as plain text.
+    const raw = await res.text().catch(() => '');
+    let data = {};
+    try {
+      data = raw ? JSON.parse(raw) : {};
+    } catch {
+      data = raw && raw.length < 200 && !raw.trim().startsWith('<') ? { message: raw.trim() } : {};
+    }
     if (!res.ok) {
       const fromErrors = Array.isArray(data.errors) ? data.errors[0]?.msg : null;
       const error = new Error(fromErrors || data.message || 'Something went wrong. Please try again.');
@@ -65,6 +72,9 @@ export async function api(path, { method = 'GET', body, token } = {}) {
       error.code = data.code;
       error.data = data;
       if (res.status === 401 && token) onUnauthorized?.();
+      // The account never entered its sign-up code: end this session, sign-in will ask for it.
+      if (res.status === 403 && token && data.code === 'NOT_VERIFIED') onUnauthorized?.();
+      if (res.status === 429 && !data.message) error.message = 'Too many tries. Wait a few minutes and try again.';
       throw error;
     }
     return data;

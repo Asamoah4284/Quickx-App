@@ -1,3 +1,5 @@
+import { whatsappLink } from '@/utils/currency';
+
 /**
  * The main parts of QuickX. Keys match the backend (constants/features.js).
  * Courses, Signals and Mentorship are sold; the Community is free for everyone signed in.
@@ -43,5 +45,8 @@ export const LINKS = {
   website: 'https://quickxlearn.com',
   privacy: 'https://quickxlearn.com/privacy',
   deleteAccount: 'https://quickxlearn.com/delete-account',
-  whatsappMaxwell: `https://wa.me/233559037872?text=${encodeURIComponent('Hello Maxwell, I am a mentorship member on QuickX.')}`,
+  /** Read when tapped, so it uses the number the admin set. */
+  get whatsappMaxwell() {
+    return whatsappLink('Hello Maxwell, I am a mentorship member on QuickX.');
+  },
 };

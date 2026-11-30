@@ -64,11 +64,17 @@ export function EmailSignup({ top }) {
 
     setLoading(true);
     try {
+      // No session yet: the account opens once the code is entered.
       const result = await registerWithEmail({ fullName, email, phone: localPhone, password, referralCode });
       haptics.success();
       setStep('code');
       setCode('');
-      setSeconds(45);
+      if (result?.codeSent === false) {
+        setSeconds(0);
+        setError(result.message || 'We could not send your code. Tap "Resend code".');
+      } else {
+        setSeconds(result?.retryAfter || 60);
+      }
       setHint(result?.devCode && __DEV__ ? `Dev code: ${result.devCode}` : '');
     } catch (err) {
       haptics.error();
@@ -102,9 +108,10 @@ export function EmailSignup({ top }) {
     setError('');
     try {
       const result = await resendEmailOtp(email);
-      setSeconds(45);
+      setSeconds(result?.retryAfter || 60);
       if (result?.devCode && __DEV__) setHint(`Dev code: ${result.devCode}`);
     } catch (err) {
+      if (err.data?.retryAfter) setSeconds(err.data.retryAfter);
       setError(err.message || 'Could not resend the code.');
     }
   };
