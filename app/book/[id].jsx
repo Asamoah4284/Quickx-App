@@ -6,7 +6,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { HardcopyRequestModal } from '@/components/books/HardcopyRequestModal';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Alert, Badge, Button, Choice, Icon, Rise, Row, SectionTitle, Txt } from '@/components/ui/kit';
+import { Alert, Badge, Button, Card, Choice, Icon, Rise, Row, SectionTitle, Txt } from '@/components/ui/kit';
 import { Footer, Page, RoundButton } from '@/components/ui/Page';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { assetUrl } from '@/constants/api';
@@ -197,6 +197,25 @@ export default function BookDetailScreen() {
             ) : null}
           </Rise>
 
+          {!owned && isDigital && (book.freeRead === 'preview' || book.freeRead === 'full') ? (
+            <Card onPress={() => router.push(`/book/${book.id}/read`)} style={styles.freeRead}>
+              <Row gap={12}>
+                <View style={styles.freeReadIcon}>
+                  <Icon name="book-open" size={18} color={t.up} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Txt size={15} weight="bold">
+                    {book.freeRead === 'full' ? 'Read this book free' : `Read the first ${book.previewPages} pages free`}
+                  </Txt>
+                  <Txt size={12.5} color={t.fgMuted} style={{ marginTop: 2 }}>
+                    In the app, with a free account
+                  </Txt>
+                </View>
+                <Icon name="chevron-right" size={18} color={t.fgSubtle} />
+              </Row>
+            </Card>
+          ) : null}
+
           {justBought ? (
             <Animated.View entering={ZoomIn.springify()}>
               <Alert tone="up" title="It's yours">
@@ -262,5 +281,7 @@ const styles = themed(() =>
   StyleSheet.create({
     cover: { width: 180, aspectRatio: 3 / 4, borderRadius: 16, overflow: 'hidden', backgroundColor: t.card, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center' },
     review: { borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 14 },
+    freeRead: { borderColor: t.up, backgroundColor: t.upSoft },
+    freeReadIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: t.upSoft, alignItems: 'center', justifyContent: 'center' },
   })
 );

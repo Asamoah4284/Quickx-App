@@ -179,6 +179,9 @@ export function mapBook(raw) {
     type,
     rating: ratingFromReviews ? ratingFromReviews.toFixed(1) : 'New',
     description: raw.description || '',
+    // Free reading in the app: 'none', 'preview' (first previewPages pages) or 'full'.
+    freeRead: raw.freeRead || 'none',
+    previewPages: Number(raw.previewPages || 10),
     preview: quotes[0]?.quote || raw.description || '',
     reviews: (reviews.length ? reviews : quotes).map((item, index) => ({
       id: String(item._id || index),
@@ -262,6 +265,11 @@ export async function fetchBookContent(id, token) {
     whatYoullLearn: data.whatYoullLearn || [],
     afterReadingOutcomes: data.afterReadingOutcomes || [],
   };
+}
+
+/** What this person may read online: { title, pageCount, allowedPages, access, price }. */
+export async function fetchBookReader(id, token) {
+  return api(`/books/${id}/reader`, { token });
 }
 
 export async function fetchLessonDownload(courseId, lessonId, token) {
